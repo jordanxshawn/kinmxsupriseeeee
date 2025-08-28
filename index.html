@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+  <meta charset="UTF-8">
+  <title>KIN❤️</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: 'Arial', sans-serif;
+      background-color: pink;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 100vh;
+      overflow: hidden;
+      position: relative;
+    }
+
+    #startScreen {
+      position: absolute;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      background: rgba(255,192,203,0.9);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      z-index: 10;
+    }
+    #startScreen button {
+      font-size: 20px;
+      padding: 10px 20px;
+      border: none;
+      border-radius: 10px;
+      background: white;
+      cursor: pointer;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+    }
+
+    #photo {
+  width: 80vw;     /* 螢幕寬度的 80% */
+  max-width: 400px; /* 不會超過 400px */
+  height: auto;    /* 自動依比例縮放 */
+  border-radius: 15px;
+  box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+  margin-bottom: 20px;
+  z-index: 2;
+}
+
+
+    .envelope {
+      font-size: 80px;
+      cursor: pointer;
+      transition: transform 0.3s;
+      z-index: 2;
+    }
+
+    .envelope:hover {
+      transform: scale(1.1);
+    }
+
+    #message {
+  display: none;
+  margin-top: 20px;
+  padding: 20px;
+  background: white;
+  border-radius: 10px;
+  width: 90%;         /* 在 iPhone 上比較好看 */
+  max-width: 600px;   /* 電腦也不會太寬 */
+  max-height: 70vh;   /* 限制高度，避免超出螢幕 */
+  overflow-y: auto;   /* 可以上下滑 */
+  text-align: left;   /* 文字靠左比較易讀 */
+  line-height: 1.6;   /* 行距更舒服 */
+  font-size: 18px;    /* 手機字體稍微放大 */
+  box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+  z-index: 2;
+}
+
+
+/* 美化滾動條 (可選) */
+#message::-webkit-scrollbar {
+  width: 8px;
+}
+#message::-webkit-scrollbar-track {
+  background: #ffe6f0;
+  border-radius: 10px;
+}
+#message::-webkit-scrollbar-thumb {
+  background: #ff99cc;
+  border-radius: 10px;
+}
+#message::-webkit-scrollbar-thumb:hover {
+  background: #ff66a3;
+}
+
+
+    /* 飄動愛心 */
+    .heart {
+      position: absolute;
+      color: rgba(255, 105, 180, 0.7);
+      font-size: 20px;
+      animation: floatUp 6s linear forwards;
+    }
+
+    @keyframes floatUp {
+      from { transform: translateY(100vh) scale(1); opacity: 1; }
+      to { transform: translateY(-10vh) scale(1.5); opacity: 0; }
+    }
+  </style>
+</head>
+<body>
+  <!-- 背景音樂 -->
+  <audio id="bgm" loop>
+    <source src="mussic.mp3" type="audio/mpeg">
+  </audio>
+
+  <!-- 開始畫面 -->
+  <div id="startScreen">
+    <h2>💖 點一下開始驚喜 💖</h2>
+    <button onclick="startSite()">開始</button>
+  </div>
+
+  <img id="photo" src="" alt="Our Photo">
+
+  <!-- 信封圖示 -->
+  <div class="envelope" onclick="showMessage()">✉️</div>
+
+  <!-- 隱藏的文字訊息 -->
+  <div id="message">
+    <h2>To：我親愛的鄭寶貝❤️</h2>
+    <p id="typedText"></p>
+  </div>
+
+  <script>
+    const photos = [
+      "images/IMG-20250829-WA0004.jpg",
+      "images/IMG-20250829-WA0005.jpg",
+      "images/IMG-20250829-WA0006.jpg",
+      "images/IMG-20250829-WA0007.jpg",
+      "images/IMG-20250829-WA0008.jpg",
+      "images/IMG-20250829-WA0009.jpg",
+      "images/IMG-20250829-WA0010.jpg",
+      "images/IMG-20250829-WA0011.jpg",
+      "images/IMG-20250829-WA0014.jpg",
+      "images/IMG-20250829-WA0013.jpg",
+      "images/IMG-20250829-WA0012.jpg", 
+    ];
+
+    let photoIndex = 0;
+    let heartInterval;
+    let heartSpeed = 500; // 初始愛心速度 (ms)
+    let photoTimer;
+
+    function shufflePhoto() {
+      photoIndex = (photoIndex + 1) % photos.length;
+      document.getElementById("photo").src = photos[photoIndex];
+    }
+
+    // 顯示文字訊息 + 打字機效果
+    function showMessage() {
+      document.getElementById("message").style.display = "block";
+
+      // 點信封之後愛心加快
+      clearInterval(heartInterval);
+      heartSpeed = 200; 
+      createHearts();
+
+      // 打字機效果
+      const text = "我們在一起已經100天嘍 真的說快不快說慢不慢啊 我喜歡妳已經不是一天的事了 從以前我的不敢 膽小 到現在的可以為妳做一切了 我真的覺得 妳是那個對的人 我不是隨口說說 我只是覺得 我的生活有了妳 不止是一個女朋友 更像一個家人 一個精神支柱 是我們開心的時候 不開心的時候 生病 難過的時候都要一直在一起 不管是接下來的十天一百天一千天一萬天 我都希望妳會在我身旁 一直跟我走下去 我也會好好努力 成為那個能帶妳去看世界的人噠 這100天 讓我成長了好多 也是我們彼此從不熟悉 很顧形象的兩個人到現在的無所不談 嘻嘻哈哈🩵我真的 遇見妳很不容易 很不可思議 我會好好珍惜 好好愛妳 不會輕易放開的 我也很感動 妳都會用妳自己的方式來愛我 讓我感受到真的是在談一場很甜很甜的戀愛 妳是我的公主 我就是妳的王子 未來不管怎樣 我都在 其他的 我就用手寫嘍 這個小小的信只是想告訴妳 妳沒有選錯人 我一定會讓妳一直幸福下去的寶貝 我愛妳✨🤍！💖";
+      let i = 0;
+      const typedText = document.getElementById("typedText");
+      typedText.innerHTML = "";
+      const typeWriter = setInterval(() => {
+        typedText.innerHTML += text.charAt(i);
+        i++;
+        if (i === text.length) clearInterval(typeWriter);
+      }, 100);
+    }
+
+    // 動態生成愛心
+    function createHearts() {
+      heartInterval = setInterval(() => {
+        const heart = document.createElement("div");
+        heart.className = "heart";
+        heart.innerText = "❤";
+        heart.style.left = Math.random() * 100 + "vw";
+        heart.style.fontSize = Math.random() * 20 + 15 + "px";
+        heart.style.animationDuration = (Math.random() * 3 + 4) + "s";
+        document.body.appendChild(heart);
+        setTimeout(() => heart.remove(), 6000);
+      }, heartSpeed);
+    }
+
+    // 開始網站
+    function startSite() {
+      document.getElementById("startScreen").style.display = "none";
+
+      // 嘗試播放音樂
+      const bgm = document.getElementById("bgm");
+      bgm.play().catch(err => {
+        console.log("自動播放被阻擋，需要互動:", err);
+      });
+
+      shufflePhoto();
+      photoTimer = setInterval(shufflePhoto, 3000);
+      createHearts();
+    }
+  </script>
+</body>
+</html>
